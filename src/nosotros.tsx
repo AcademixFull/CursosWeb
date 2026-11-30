@@ -1,4 +1,8 @@
 import { Link } from 'react-router';
+import buho from './assets/avatars/buho.webp';
+import nova from './assets/avatars/nova.png';
+import pixel from './assets/avatars/pixel.png';
+import rover from './assets/avatars/rover.webp';
 import { ROUTES } from './config/routes';
 import PublicLayout from './layouts/PublicLayout';
 
@@ -11,9 +15,7 @@ interface ValueItem {
 interface TeamMember {
   name: string;
   role: string;
-  // 👉 Pega aquí el link de la foto (ej: 'https://miurl.com/foto.jpg').
-  // Si se deja vacío, se muestra un placeholder con las iniciales.
-  photo: string;
+  avatar: string;
 }
 
 type IconName = 'target' | 'globe' | 'bulb' | 'trend' | 'users' | 'rocket';
@@ -45,28 +47,26 @@ const values: ValueItem[] = [
   },
 ];
 
-// 👇 Estructura lista para los 4 integrantes.
-// Solo agrega el link de la foto de cada quien en "photo".
 const team: TeamMember[] = [
   {
     name: 'Eliud',
-    role: '?',
-    photo: '',
+    role: 'Desarrollador y tester',
+    avatar: pixel,
   },
   {
     name: 'Marco Antonio',
-    role: '?',
-    photo: '',
+    role: 'Líder del equipo y desarrollador',
+    avatar: nova,
   },
   {
     name: 'Santiago',
-    role: '?',
-    photo: '',
+    role: 'Analista',
+    avatar: buho,
   },
   {
     name: 'Amaury',
-    role: '?',
-    photo: '',
+    role: 'Desarrollador y tester',
+    avatar: rover,
   },
 ];
 
@@ -136,15 +136,6 @@ function Icon({ name, className = 'h-6 w-6' }: { name: IconName; className?: str
       <circle cx="15" cy="9" r="1.4" />
     </svg>
   );
-}
-
-function initials(name: string) {
-  return name
-    .split(' ')
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
 }
 
 export default function Nosotros() {
@@ -225,14 +216,14 @@ export default function Nosotros() {
           </div>
         </section>
 
-        <section className="px-6 py-16">
+        <section aria-labelledby="academix-team" className="px-6 py-16">
           <div className="mx-auto max-w-6xl">
             <div className="mb-2 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <span className="inline-flex items-center rounded-full border border-violet-400/30 bg-violet-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-violet-300">
                   Nuestro talento
                 </span>
-                <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-white">
+                <h2 id="academix-team" className="mt-4 text-3xl font-extrabold tracking-tight text-white">
                   Conoce al Equipo
                 </h2>
                 <p className="mt-3 max-w-2xl text-slate-400">
@@ -242,23 +233,20 @@ export default function Nosotros() {
               </div>
             </div>
 
-            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-8 grid gap-4 min-[400px]:grid-cols-2 sm:gap-6 lg:grid-cols-4">
               {team.map((member) => (
                 <article
                   key={member.name}
-                  className="flex flex-col items-center rounded-2xl border border-slate-700/70 bg-slate-900 p-6 text-center shadow-xl shadow-black/20 transition hover:-translate-y-1 hover:border-violet-400/60"
+                  className="flex min-w-0 flex-col items-center rounded-2xl border border-slate-700/70 bg-slate-900 p-4 text-center shadow-xl shadow-black/20 sm:p-6"
                 >
-                  {member.photo ? (
-                    <img
-                      src={member.photo}
-                      alt={member.name}
-                      className="h-24 w-24 rounded-full object-cover ring-2 ring-violet-400/40"
-                    />
-                  ) : (
-                    <div className="flex h-24 w-24 items-center justify-center rounded-full bg-linear-to-br from-violet-500/20 to-fuchsia-500/20 text-xl font-bold text-violet-300 ring-2 ring-dashed ring-violet-400/40">
-                      {initials(member.name)}
-                    </div>
-                  )}
+                  <img
+                    src={member.avatar}
+                    alt=""
+                    width={80}
+                    height={80}
+                    loading="lazy"
+                    className="size-16 rounded-full object-cover ring-2 ring-violet-400/40 sm:size-20"
+                  />
                   <h3 className="mt-5 text-lg font-bold text-white">{member.name}</h3>
                   <p className="mt-1 text-sm text-slate-400">{member.role}</p>
                 </article>
