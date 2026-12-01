@@ -84,7 +84,7 @@ export function CourseMediaEditor({ media, pendingKind, errorKind, error, disabl
   return (
     <section aria-labelledby={titleId} className="mt-6 rounded-2xl border border-white/10 bg-slate-900/70 p-4 sm:p-5">
       <h2 id={titleId} className="text-xl font-bold text-slate-100">Portada y presentación</h2>
-      <p className="mt-2 text-sm leading-6 text-slate-300">Sube ambos archivos antes de enviar el curso a revisión.</p>
+      <p className="mt-2 text-sm leading-6 text-slate-300">La portada y el video introductorio son opcionales y se muestran en la ficha del curso.</p>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         {mediaKinds.map((kind) => {
           const field = mediaFields[kind];

@@ -41,6 +41,10 @@ export function useModerationActions(courseId: string) {
   }
 
   return {
+    publish: useMutation({
+      mutationFn: () => moderationService.publish(courseId),
+      onSuccess: refresh,
+    }),
     takeDown: useMutation({
       mutationFn: (reason: string) => moderationService.takeDown(courseId, reason),
       onSuccess: refresh,

@@ -25,6 +25,10 @@ export const moderationService = {
     return api.get<ModerationCourseDetail>(`/moderation/courses/${encodeURIComponent(courseId)}`);
   },
 
+  publish(courseId: string): Promise<ManagedCourse> {
+    return api.post<ManagedCourse>(`/moderation/courses/${encodeURIComponent(courseId)}/publish`);
+  },
+
   takeDown(courseId: string, reason: string): Promise<ModerationActionResult> {
     return api.post<ModerationActionResult>(
       `/moderation/courses/${encodeURIComponent(courseId)}/takedown`,

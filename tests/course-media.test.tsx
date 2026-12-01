@@ -51,12 +51,12 @@ describe("course media", () => {
     vi.clearAllMocks();
   });
 
-  it("gates draft submission until both the cover and intro were saved", async () => {
+  it("permite subir una portada y enviar el borrador sin exigir multimedia", async () => {
     const queryClient = new QueryClient();
     const user = userEvent.setup();
-    const view = render(authoringScreen(queryClient));
+    render(authoringScreen(queryClient));
     const finish = screen.getByRole("button", { name: "Finalizar y enviar a revisión" });
-    expect(finish).toBeDisabled();
+    expect(finish).toBeEnabled();
 
     const file = new File(["cover"], "cover.webp", { type: "image/webp" });
     vi.mocked(managementService.uploadCourseMedia).mockResolvedValue({ coverUrl });
@@ -65,13 +65,6 @@ describe("course media", () => {
     await waitFor(() => expect(editor.refresh).toHaveBeenCalled());
     expect(managementService.uploadCourseMedia).toHaveBeenCalledWith("course-1", "cover", file);
 
-    editor.media = { coverUrl };
-    view.rerender(authoringScreen(queryClient));
-    expect(finish).toBeDisabled();
-
-    editor.media = { coverUrl, introVideoUrl: videoUrl };
-    view.rerender(authoringScreen(queryClient));
-    expect(finish).toBeEnabled();
     vi.mocked(managementService.submitInstructorCourse).mockResolvedValue({} as Awaited<ReturnType<typeof managementService.submitInstructorCourse>>);
     await user.click(finish);
     await screen.findByText("Panel del instructor");

@@ -79,4 +79,15 @@ describe("moderation service", () => {
       expect.objectContaining({ method: "POST" }),
     );
   });
+
+  it("publica desde el panel de moderación", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(response({ id: "course-1", status: "published" }));
+    vi.stubGlobal("fetch", fetchMock);
+    const service = await loadService();
+    await expect(service.publish("course-1")).resolves.toMatchObject({ status: "published" });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.academix.test/api/v1/moderation/courses/course-1/publish",
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
 });
