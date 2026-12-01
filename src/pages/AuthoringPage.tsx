@@ -75,7 +75,6 @@ export default function AuthoringPage() {
     onSuccess: refresh,
   });
   const media = content.data?.media;
-  const mediaReady = Boolean(media?.coverUrl && media?.introVideoUrl);
   const finish = useMutation({
     mutationFn: () => managementService.submitInstructorCourse(courseId),
     onSuccess: () => navigate(ROUTES.instructorPanel),
@@ -122,7 +121,7 @@ export default function AuthoringPage() {
           </article>
         ))}
       </div>
-      {content.data ? <div className="mt-8 flex flex-wrap justify-end gap-3 border-t border-white/10 pt-6"><Button variant="secondary" disabled={uploadMedia.isPending || finish.isPending} onClick={() => navigate(user?.role === "admin" ? ROUTES.admin : ROUTES.instructorPanel)}>Guardar y salir</Button>{(user?.role === "instructor" || user?.role === "student") && content.data.status === "draft" ? <Button onClick={() => finish.mutate()} disabled={finish.isPending || uploadMedia.isPending || !mediaReady}>{finish.isPending ? "Enviando..." : "Finalizar y enviar a revisión"}</Button> : null}</div> : null}
+      {content.data ? <div className="mt-8 flex flex-wrap justify-end gap-3 border-t border-white/10 pt-6"><Button variant="secondary" disabled={uploadMedia.isPending || finish.isPending} onClick={() => navigate(user?.role === "admin" ? ROUTES.admin : ROUTES.instructorPanel)}>Guardar y salir</Button>{(user?.role === "instructor" || user?.role === "student") && content.data.status === "draft" ? <Button onClick={() => finish.mutate()} disabled={finish.isPending || uploadMedia.isPending}>{finish.isPending ? "Enviando..." : "Finalizar y enviar a revisión"}</Button> : null}</div> : null}
       {finish.error ? <p role="alert" className="mt-3 text-right text-sm text-red-300">{userErrorMessage(finish.error, "No pudimos finalizar el curso. Intenta nuevamente.")}</p> : null}
     </section>
   );

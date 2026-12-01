@@ -5,7 +5,7 @@ import type {
   Paged,
 } from "./management.types";
 
-export type ModerationCourseStatus = "review" | "published" | "moderated";
+export type ModerationCourseStatus = "draft" | "review" | "published" | "moderated";
 
 export interface ModerationActor {
   id: string;

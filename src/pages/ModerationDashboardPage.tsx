@@ -22,6 +22,7 @@ const statusLabels: Record<CourseWorkflowStatus, string> = {
 const previousStatusLabels: Record<CourseWorkflowStatus, string> = statusLabels;
 const filterStatuses: Array<{ value: ModerationCourseStatus | ""; label: string }> = [
   { value: "", label: "Todos" },
+  { value: "draft", label: "Borrador" },
   { value: "review", label: "En revisión" },
   { value: "published", label: "Publicados" },
   { value: "moderated", label: "Dados de baja" },
@@ -118,9 +119,17 @@ function ModerationDetail({ courseId }: { courseId: string }) {
   if (!detail.data) return null;
 
   const { course, content, moderationHistory } = detail.data;
+  const canPublish = course.status === "draft" || course.status === "review";
   const canTakeDown = course.status === "review" || course.status === "published";
   const canRestore = course.status === "moderated";
-  const actionError = actions.takeDown.error ?? actions.restore.error;
+  const actionError = actions.publish.error ?? actions.takeDown.error ?? actions.restore.error;
+
+  function publish() {
+    setSuccessMessage("");
+    actions.publish.mutate(undefined, {
+      onSuccess: () => setSuccessMessage("El curso se publicó correctamente."),
+    });
+  }
 
   function submitTakedown(event: FormEvent) {
     event.preventDefault();
@@ -227,6 +236,16 @@ function ModerationDetail({ courseId }: { courseId: string }) {
 
       <section aria-labelledby="moderation-action-title" className="rounded-2xl border border-white/10 bg-slate-900/70 p-5 sm:p-7">
         <h3 id="moderation-action-title" className="text-xl font-bold text-slate-100">Decisión de moderación</h3>
+        {canPublish ? (
+          <div className="mt-4 rounded-xl border border-white/10 p-4">
+            <p className="text-sm text-slate-300">{course.organization
+              ? "Para publicar, el curso institucional debe tener un instructor asignado."
+              : "Para publicar, el curso debe tener un instructor asignado y un precio mayor a cero."}</p>
+            <Button className="mt-3" disabled={actions.publish.isPending || actions.takeDown.isPending} onClick={publish}>
+              {actions.publish.isPending ? "Publicando..." : "Publicar curso"}
+            </Button>
+          </div>
+        ) : null}
         {canTakeDown ? (
           <form onSubmit={submitTakedown} className="mt-4">
             <label htmlFor="moderation-reason" className="text-sm font-semibold text-slate-200">Motivo de la baja</label>
@@ -234,7 +253,7 @@ function ModerationDetail({ courseId }: { courseId: string }) {
             <textarea id="moderation-reason" required minLength={10} maxLength={2000} rows={5} value={reason} onChange={(event) => setReason(event.target.value)} className="mt-3 w-full resize-y rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-slate-100" placeholder="Ejemplo: la lección 3 contiene material que..." />
             <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <span className={classNames("text-xs", reason.trim().length >= 10 ? "text-slate-500" : "text-amber-300")}>{reason.trim().length}/2000 · mínimo 10 caracteres</span>
-              <Button type="submit" variant="danger" disabled={actions.takeDown.isPending || reason.trim().length < 10}>{actions.takeDown.isPending ? "Dando de baja..." : "Dar de baja por moderación"}</Button>
+              <Button type="submit" variant="danger" disabled={actions.publish.isPending || actions.takeDown.isPending || reason.trim().length < 10}>{actions.takeDown.isPending ? "Dando de baja..." : "Dar de baja por moderación"}</Button>
             </div>
           </form>
         ) : null}
@@ -254,7 +273,7 @@ function ModerationDetail({ courseId }: { courseId: string }) {
           </div>
         ) : null}
 
-        {!canTakeDown && !canRestore ? <p className="mt-4 text-sm text-slate-400">Este estado es solo de consulta. La baja por moderación se aplica a cursos publicados o en revisión.</p> : null}
+        {!canPublish && !canTakeDown && !canRestore ? <p className="mt-4 text-sm text-slate-400">Este estado es solo de consulta. La baja por moderación se aplica a cursos publicados o en revisión.</p> : null}
         {successMessage ? <p role="status" className="mt-4 rounded-xl border border-emerald-400/20 bg-emerald-500/10 p-3 text-sm text-emerald-200">{successMessage}</p> : null}
         {actionError ? <p role="alert" className="mt-4 rounded-xl border border-red-400/30 bg-red-500/10 p-3 text-sm text-red-200">{userErrorMessage(actionError, "No pudimos completar la acción. Intenta nuevamente.")}</p> : null}
       </section>
